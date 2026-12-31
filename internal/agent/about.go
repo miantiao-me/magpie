@@ -149,7 +149,7 @@ func builtinAbouts() map[string]About {
 		},
 		"ada": {
 			Website:     "https://ada.agi.li",
-			Description: "Coding agent for the terminal, editors and CI.",
+			Description: "A headless agent for your terminal, editor and CI.",
 		},
 		"antigravity": {
 			Website:     "https://antigravity.google",
