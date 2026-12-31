@@ -146,7 +146,7 @@ func projectReaders(p *Project, folder string) []string {
 	dshUp := dshProjectRoot(p.Dir) != ""
 	for _, t := range Targets() {
 		id := t.Agent.ID
-		if t.Gone || t.Skills == "" || ProjectSkillsDir(id) != folder || dshUp && id == "dsh" {
+		if t.Gone || t.Skills == "" || projectSkillsDir(id, p) != folder || dshUp && id == "dsh" {
 			continue
 		}
 		out = set(out, id, true)

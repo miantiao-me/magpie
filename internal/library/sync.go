@@ -1293,7 +1293,7 @@ func readView(problems []Problem, kind readKind) (*View, error) {
 		for i := range v.FoundServers {
 			v.FoundServers[i].Icon = v.iconOf(l, v.FoundServers[i].Server)
 		}
-		v.Projects = projectViews(l, problems)
+		v.Projects = projectViews(l, problems, v.Agents...)
 		v.Plugins = l.pluginsView()
 		return v, nil
 	}
@@ -1367,7 +1367,7 @@ func readView(problems []Problem, kind readKind) (*View, error) {
 	v.FoundHooks = foundHooksOf(l, targets)
 	v.NewSkills = newSkills(l)
 	v.CheckFolders = l.addedFromFolders()
-	v.Projects = projectViews(l, problems)
+	v.Projects = projectViews(l, problems, v.Agents...)
 	if v.ClaudeInstalled = ReadClaudeInstalled(); v.ClaudeInstalled == nil {
 		v.ClaudeInstalled = []ClaudePluginView{}
 	}

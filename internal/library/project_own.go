@@ -331,7 +331,7 @@ func ProjectSkillEverywhere(ctx context.Context, dir, rel string) (*Result, erro
 	}
 	var agents []string
 	for _, t := range Targets() {
-		if !t.Gone && t.Skills != "" && ProjectSkillsDir(t.Agent.ID) == folder && !slices.Contains(agents, t.Agent.ID) {
+		if !t.Gone && t.Skills != "" && projectSkillsDir(t.Agent.ID, p) == folder && !slices.Contains(agents, t.Agent.ID) {
 			agents = append(agents, t.Agent.ID)
 		}
 	}

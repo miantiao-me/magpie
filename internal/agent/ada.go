@@ -4,6 +4,12 @@ import "path/filepath"
 
 var noticeAda = newNotice("Run {command} once to use magpie models in new Ada sessions.").say("command", "ada login magpie")
 
+// AdaDir is where Ada keeps its personal and per-project settings.
+func AdaDir() string {
+	_, cfg := homes()
+	return filepath.Join(cfg, "ada")
+}
+
 // Ada's built-in magpie provider gets the gateway address and key from
 // `ada login magpie` and the models from /v1/models (miantiao-me/ada,
 // docs/providers.md). Only the personal default belongs in config.json.

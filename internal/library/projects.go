@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/edit"
 )
 
@@ -184,9 +185,16 @@ var projectSkillsDirs = map[string]string{
 	"zed":         ".agents/skills",
 }
 
-// ProjectSkillsDir is the folder, in a project, an agent reads its skills
-// from: "" for one magpie can't give a project's skills to.
-func ProjectSkillsDir(agent string) string { return projectSkillsDirs[agent] }
+// ProjectSkillsDir is an agent's default project skills folder, or ""
+// for one magpie can't give a project's skills to.
+func ProjectSkillsDir(id string) string { return projectSkillsDir(id, nil) }
+
+func projectSkillsDir(id string, p *Project) string {
+	if id == "ada" && adaSharedSkills(agent.AdaDir(), p) {
+		return ".agents/skills"
+	}
+	return projectSkillsDirs[id]
+}
 
 func (l *Library) project(dir string) *Project {
 	for _, p := range l.Projects {
@@ -387,12 +395,16 @@ func (l *Library) syncFolder(p *Project, res *Result, hubs map[string]*Server) {
 	// and the name each is given under, where an agent reading it drops
 	// the skill's own (skill_specname.go): one folder, one name for all
 	as := map[string]string{}
+	dirs := map[string]string{}
 	for name, agents := range p.Skills {
 		if s := l.skill(name); s == nil || s.Dangling { // none, or its source is gone (skill_dangling.go)
 			continue
 		}
 		for _, id := range agents {
-			if d := ProjectSkillsDir(id); d != "" {
+			if _, ok := dirs[id]; !ok {
+				dirs[id] = projectSkillsDir(id, p)
+			}
+			if d := dirs[id]; d != "" {
 				e := d + "/" + name
 				want[e] = name
 				copies[e] = copies[e] || p.Copy || projectCopies(id)
@@ -915,6 +927,8 @@ type ProjectView struct {
 	Skills  map[string][]string `json:"skills"`
 	Placed  []string            `json:"placed"`
 	Servers map[string][]string `json:"servers"`
+	// SkillDirs overrides an agent's default folder in this project.
+	SkillDirs map[string]string `json:"skillDirs,omitempty"`
 	// Wrote are, by the project's file, the servers magpie wrote there
 	Wrote map[string][]string `json:"wrote"`
 	// ServersOff and SkillsOff are the Library's servers and skills
@@ -971,8 +985,9 @@ type ProjectView struct {
 	Problems map[string]string `json:"problems,omitempty"`
 }
 
-func projectViews(l *Library, problems []Problem) []ProjectView {
+func projectViews(l *Library, problems []Problem, agents ...AgentView) []ProjectView {
 	out := make([]ProjectView, len(l.Projects))
+	ada := slices.IndexFunc(agents, func(a AgentView) bool { return a.ID == "ada" })
 	userNatives := l.claudeNatives("")
 	runBounded(len(l.Projects), syncWorkersFn(false), func(i int) {
 		p := l.Projects[i]
@@ -1032,6 +1047,11 @@ func projectViews(l *Library, problems []Problem) []ProjectView {
 			v.Own = p.ownResources()
 			l.ownInLibrary(p, v.Own["skills"])
 			v.DshRoot = dshProjectRoot(p.Dir)
+			if ada >= 0 {
+				if d := projectSkillsDir("ada", p); d != agents[ada].ProjectSkills {
+					v.SkillDirs = map[string]string{"ada": d}
+				}
+			}
 		}
 		for _, x := range problems {
 			if x.Agent == p.Dir {

@@ -22,11 +22,13 @@ const lib = (raised) => ({
   agents: [
     agent("claude", "Claude Code", { projectSkills: ".claude/skills" }),
     agent("pi", "Pi", { projectSkills: ".agents/skills" }),
+    agent("ada", "Ada", { projectSkills: ".agents/skills" }),
   ],
   instructions: { agents: [] }, servers: [], subagents: [], foundServers: [], foundSkills: [], hooks: [], hookAgents: [], plugins: [],
   skills: [skill("pdf", []), ...(raised ? [skill("mine", ["claude"])] : [])],
   projects: [{
     dir: DIR, name: "app", copy: false, skills: {}, placed: [], servers: {}, subagents: {}, plugins: {}, hooks: {}, wrote: {},
+    skillDirs: { ada: ".ada/skills" },
     own: { skills: [
       { name: "mine", path: ".claude/skills/mine", description: "Mine", ...(raised ? { library: "other" } : {}) },
       { name: "pdf", path: ".agents/skills/pdf", library: "other" },
@@ -133,6 +135,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           const rows = card.locator(".lib-projownrow");
           await rows.first().waitFor();
           assert.equal(await rows.count(), 3);
+          const folders = await card.locator(".lib-projfoot").filter({ hasText: ".agents/skills" }).textContent();
+          assert.match(folders, /\.ada\/skills/, "Ada uses its own folder in this project");
           assert.deepEqual(posts, [], "opening the card raises nothing");
           const mine = card.locator('.lib-projownrow[data-path=".claude/skills/mine"]');
           const go = mine.locator("button", { hasText: words[lang] });

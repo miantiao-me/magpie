@@ -211,13 +211,12 @@ func (l *Library) takeEdits(targets []*Target, res *Result) {
 				edits = append(edits, edit{agent, p, at})
 			}
 		}
-		// An interrupted Crush migration may leave both entries. Read the
-		// older folder too before syncSkills removes it.
+		// Read the older folder too before syncSkills removes it.
 		for _, t := range targets {
-			if baseID(t) != "crush" || t.Skills == "" || t.Unreached != nil || !s.gives(t.Agent.ID) {
+			if t.Skills == "" || t.Unreached != nil || (baseID(t) != "crush" && t.Agent.ID != "ada") || !s.gives(t.Agent.ID) {
 				continue
 			}
-			if old := filepath.Join(t.Skills, s.Name); old != skillPath(t, s.Name) {
+			if old := oldSkillPath(t, s.Name); old != skillPath(t, s.Name) {
 				other(t.Agent.ID, old)
 			}
 		}

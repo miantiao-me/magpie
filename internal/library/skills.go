@@ -878,6 +878,15 @@ func skillsSharers(t *Target, all []*Target) (folder, shared string, sharers []s
 	return folder, shared, sharers, holders
 }
 
+// Ada's private folder can still hold the previous sync's entry when
+// sharing resumes. Older Crush entries used the library's folder name.
+func oldSkillPath(t *Target, name string) string {
+	if t.Agent.ID == "ada" {
+		return filepath.Join(t.Agent.Dir, "skills", name)
+	}
+	return filepath.Join(t.Skills, name)
+}
+
 func (l *Library) syncSkills(t *Target, res *Result, all []*Target) {
 	if res.unreached(t) {
 		return
@@ -1002,10 +1011,9 @@ func (l *Library) syncSkills(t *Target, res *Result, all []*Target) {
 	for _, name := range a.Skills {
 		s := l.skill(name)
 		p := skillPath(t, name)
-		// An older Crush entry used the library's folder name. takeEdits
-		// has read its edits before this sync replaces it.
-		old := filepath.Join(t.Skills, name)
-		if old != p && ours(old, name) {
+		// takeEdits has read the older entry before this sync replaces it.
+		old := oldSkillPath(t, name)
+		if old != p && ours(old, name) && !samePath(old, p) {
 			if l.blocked(old) {
 				mine = append(mine, name)
 				continue

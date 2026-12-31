@@ -11854,6 +11854,7 @@ magpie.plugin("library", (ctx) => {
   // closed, so it doesn't vanish under the pointer.
   const projectShown = new Map(); // project dir → the skills its open card lists
   const projectAgents = () => projectTwinned(shownAgents().filter((a) => a.projectSkills), "sameSkills", "projectSkills");
+  const projectSkillDir = (p, a) => p.skillDirs?.[a?.id] ?? a?.projectSkills;
   const projectSkillBlocked = (p, a) => p.dshRoot && a.id.split("@")[0] === "dsh"
     ? t("DeepSeek Harness reads project skills at {root}, not in this subfolder", { root: p.dshRoot }) : "";
   // An old local choice can still be removed, but never added back while
@@ -12037,7 +12038,7 @@ magpie.plugin("library", (ctx) => {
     const listBox = el("div", "lib-projlist");
     drawProjectSkillList(listBox, p, listed, all);
     card.append(listBox);
-    const dirs = [...new Set(all.map((a) => a.projectSkills))];
+    const dirs = [...new Set(all.map((a) => projectSkillDir(p, a)))];
     const dsh = all.find((a) => projectSkillBlocked(p, a));
     if (dsh) card.append(el("p", "lib-aside lib-projfoot lib-projdsh", projectSkillBlocked(p, dsh)));
     card.append(el("p", "lib-aside lib-projfoot", t("Placed in {dirs} of the project and kept out of git, its .gitignore untouched. A folder there that isn't magpie's is left as it is.", { dirs: dirs.join(", ") })));
@@ -12080,7 +12081,7 @@ magpie.plugin("library", (ctx) => {
       w.append(sub);
       row.append(glyph(GLYPH.folder), w);
       const folder = key === "skills" ? r.path.slice(0, r.path.lastIndexOf("/")) : "";
-      const readers = folder ? projectAgents().filter((a) => a.projectSkills === folder && !a.gone) : [];
+      const readers = folder ? projectAgents().filter((a) => projectSkillDir(p, a) === folder && !a.gone) : [];
       if (readers.length) row.dataset.path = r.path;
       if (r.library !== "other" && readers.some((a) => !projectSkillBlocked(p, a))) row.append(button(t("Take over"), "lib-btn", () => change("projects/skill-adopt", { dir: p.dir, path: r.path }, t("{name} is magpie's now, used in this project only", { name: r.name }))));
       if (readers.length && !(lib.skills || []).some((s) => s.name === r.name)) row.append(button(t("Use everywhere"), "lib-btn", () => change("projects/skill-everywhere", { dir: p.dir, path: r.path }, t("{name} is in the library now", { name: r.name }))));
@@ -12300,7 +12301,7 @@ magpie.plugin("library", (ctx) => {
 
   function projectSkillChips(p, s, all) {
     const on = p.skills[s.name] || [];
-    const via = (a) => { const o = on.find((id) => agentOf(id)?.projectSkills === a.projectSkills); return o ? nameOf(o) : ""; };
+    const via = (a) => { const o = on.find((id) => projectSkillDir(p, agentOf(id)) === projectSkillDir(p, a)); return o ? nameOf(o) : ""; };
     const blocked = (a) => (s.agents || []).includes(a.id) && !s.hidden ? "" : projectSkillBlocked(p, a);
     return projectSkillRemoval(p, on, scopedChips(p, s, all, "skill", { all: true, via, cantOff: routedOff, blocked }));
   }

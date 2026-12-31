@@ -453,7 +453,11 @@ func projectOutcome(dir string, names []string, res *library.Result) error {
 func skillPlaces(p *library.ProjectView, name string) (placed []string, why string) {
 	want := map[string]bool{}
 	for _, id := range p.Skills[name] {
-		if d := library.ProjectSkillsDir(id); d != "" {
+		d := p.SkillDirs[id]
+		if d == "" {
+			d = library.ProjectSkillsDir(id)
+		}
+		if d != "" {
 			want[d+"/"+name] = true
 		}
 	}

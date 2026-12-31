@@ -106,9 +106,9 @@ type Target struct {
 	// the uninstall or the user took away has nothing to take out, so no
 	// row lists the agent for it and a sync opens nothing of it
 	left goneKinds
-	// SharedToo says the agent reads ~/.agents/skills besides its own
-	// folder with the installed version (Pi, omp: sharedSince) or settings
-	// (Ada). Agents that always do are in readsShared.
+	// SharedToo is an agent that reads ~/.agents/skills besides its own
+	// folder only from some version on (Pi, omp: sharedSince), with that
+	// version here; the others that always do are in readsShared
 	SharedToo bool
 	// Profile says the instructions file is the user's profile to the
 	// agent, not instructions alone (Alma's USER.md, Hermes's SOUL.md):
@@ -186,6 +186,34 @@ func codebuddyMCPIn(dir, base string) string {
 }
 
 func codexDir() string { return appdir.CodexHomeIn(home()) }
+
+// A repository may opt out of shared roots but can't undo a personal
+// opt-out. The user's saved settings for this project have the last word
+// (miantiao-me/ada, src/config.go).
+func adaSharedSkills(dir string, p *Project) bool {
+	const key = "skills.shared_roots"
+	if p != nil {
+		v, _ := edit.GetJSONRaw(filepath.Join(dir, "projects.json"), gjson.Escape(p.Dir)+"."+key)
+		if v == "true" || v == "false" {
+			return v == "true"
+		}
+	}
+	if v, _ := edit.GetJSONRaw(filepath.Join(dir, "config.json"), key); v == "false" {
+		return false
+	}
+	if p == nil {
+		return true
+	}
+	path := filepath.Join(p.Dir, ".ada", "config.json")
+	if _, err := os.Lstat(path); os.IsNotExist(err) {
+		return true
+	}
+	if p.inside(path) != nil || !isFile(path) {
+		return false
+	}
+	v, _ := edit.GetJSONRaw(path, key)
+	return v != "false"
+}
 
 // targetOf is where a known agent keeps them, or nil for one magpie can't
 // give any of them to.
@@ -552,12 +580,11 @@ func targetOf(a *agent.Agent) *Target {
 		// database (McpServerStore), which magpie doesn't write.
 		t.Skills = sharedSkillsDir()
 	case "ada":
-		// Ada can turn off both .agents/skills folders (miantiao-me/ada,
-		// docs/prompts.md). Its own skills folders are always read.
 		t.Instructions = filepath.Join(a.Dir, "AGENTS.md")
-		t.Skills = filepath.Join(a.Dir, "skills")
-		shared, _ := edit.GetJSON(a.Path, "skills.shared_roots")
-		t.SharedToo = shared != "false"
+		t.Skills = sharedSkillsDir()
+		if !adaSharedSkills(a.Dir, nil) {
+			t.Skills = filepath.Join(a.Dir, "skills")
+		}
 	case "dim":
 		// Dim reads the user's skills from ~/.agents/skills and a project's
 		// from <cwd>/.agents/skills (dim-agent-capabilities' skills
