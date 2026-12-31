@@ -33,7 +33,7 @@ import (
 //	Qoder         AGENTS.md, or its settings' context.fileName
 //	CodeBuddy     CODEBUDDY.md
 //	Cursor, Copilot CLI, Kimi Code, Droid, Crush, Grok Build, Cline,
-//	Command Code, Goose and Dim read AGENTS.md at the project's root
+//	Command Code, Goose, Ada and Dim read AGENTS.md at the project's root
 //	(Dim: the nearest AGENTS.md above the folder it runs in,
 //	read_instructions in arcships/dim's prompt_sources.rs).
 //	Bub reads AGENTS.md in the folder it runs in, its workspace
@@ -59,6 +59,7 @@ var projectInstrNames = map[string][]string{
 	"cline":       {"AGENTS.md"},
 	"commandcode": {"AGENTS.md"},
 	"goose":       {"AGENTS.md"},
+	"ada":         {"AGENTS.md"},
 	"dim":         {"AGENTS.md"},
 	"bub":         {"AGENTS.md"},
 }

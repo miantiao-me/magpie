@@ -147,6 +147,10 @@ func builtinAbouts() map[string]About {
 			Website:     "https://github.com/arcships/dim",
 			Description: "Event-driven, plugin-based coding agent runtime and CLI.",
 		},
+		"ada": {
+			Website:     "https://ada.agi.li",
+			Description: "Coding agent for the terminal, editors and CI.",
+		},
 		"antigravity": {
 			Website:     "https://antigravity.google",
 			Description: "Google's agentic desktop IDE and development environment.",

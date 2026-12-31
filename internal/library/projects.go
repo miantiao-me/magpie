@@ -171,6 +171,7 @@ var projectSkillsDirs = map[string]string{
 	"dsh":         ".agents/skills",
 	"dsh-desktop": ".agents/skills",
 	"ds-bot":      ".agents/skills",
+	"ada":         ".ada/skills",
 	"dim":         ".agents/skills",
 	"bub":         ".agents/skills",
 	"qoder":       ".qoder/skills",

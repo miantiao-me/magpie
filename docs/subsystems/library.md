@@ -147,6 +147,8 @@ skill's original relative path (`skillPickerList`, `library-pick-scroll.test.cjs
 
 ## Constraints and failure behavior
 
+- [Ada](https://github.com/miantiao-me/ada/blob/main/docs/prompts.md#skills) reads `AGENTS.md` and `skills/` beside its personal `config.json`. In a project the Library uses `AGENTS.md` and `.ada/skills/`. Those skills remain available when `skills.shared_roots` is `false`, which disables both `.agents/skills/` folders. Ada's MCP configuration uses its own secret references and the Library leaves it alone.
+
 - [Public rule and instruction pages](../../site/libshares.js) use the
   [shared group](providers-accounts.md) canonical URL policy for search.
   The kind, name, paths, text and sub-rules must also match. Each share

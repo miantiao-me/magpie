@@ -106,9 +106,9 @@ type Target struct {
 	// the uninstall or the user took away has nothing to take out, so no
 	// row lists the agent for it and a sync opens nothing of it
 	left goneKinds
-	// SharedToo is an agent that reads ~/.agents/skills besides its own
-	// folder only from some version on (Pi, omp: sharedSince), with that
-	// version here; the others that always do are in readsShared
+	// SharedToo says the agent reads ~/.agents/skills besides its own
+	// folder with the installed version (Pi, omp: sharedSince) or settings
+	// (Ada). Agents that always do are in readsShared.
 	SharedToo bool
 	// Profile says the instructions file is the user's profile to the
 	// agent, not instructions alone (Alma's USER.md, Hermes's SOUL.md):
@@ -551,6 +551,13 @@ func targetOf(a *agent.Agent) *Target {
 		// HOME_SKILL_FOLDER). Its MCP servers are rows in its SQLite
 		// database (McpServerStore), which magpie doesn't write.
 		t.Skills = sharedSkillsDir()
+	case "ada":
+		// Ada can turn off both .agents/skills folders (miantiao-me/ada,
+		// docs/prompts.md). Its own skills folders are always read.
+		t.Instructions = filepath.Join(a.Dir, "AGENTS.md")
+		t.Skills = filepath.Join(a.Dir, "skills")
+		shared, _ := edit.GetJSON(a.Path, "skills.shared_roots")
+		t.SharedToo = shared != "false"
 	case "dim":
 		// Dim reads the user's skills from ~/.agents/skills and a project's
 		// from <cwd>/.agents/skills (dim-agent-capabilities' skills

@@ -20,6 +20,7 @@ const fresh = () => ({
   agents: [
     { id: "codex", name: "Codex", icon: "generic", path: "/fixture/codex", wired: true, fields: [{ key: "model", label: "model", value: "magpie/relay/m1", options }] },
     { id: "claude", name: "Claude Code", icon: "generic", path: "/fixture/claude", fields: [{ key: "model", label: "model", value: "gpt-5.4", options }] },
+    { id: "ada", name: "Ada", icon: "ada", path: "/fixture/ada/config.json", wired: true, fields: [{ key: "model", label: "model", value: "magpie/relay/m1", options }] },
   ],
   profiles: [],
 });
@@ -97,6 +98,19 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.locator(".pop.row-menu").waitFor();
       };
       const closeMenu = async () => { await page.keyboard.press("Escape"); await page.locator(".pop.row-menu").waitFor({ state: "detached" }); };
+
+      // Ada owns its gateway sign-in. Both ways off magpie keep it.
+      const keepsLogin = lang === "en" ? /keep.*signed in/i : /保留.*登录/;
+      await page.locator(`${row("ada")} > .field.ag-start[data-key="model"]`).click();
+      assert.match(await page.locator("#list li", { hasText: w.item }).getAttribute("title"), keepsLogin);
+      const reset = page.locator("#list li.reset").first();
+      assert.match(await reset.locator(".badge.path").getAttribute("title"), keepsLogin);
+      await reset.click();
+      const leave = page.locator(".editor.leave-ask");
+      await leave.waitFor();
+      assert.match(await leave.textContent(), keepsLogin);
+      await leave.locator("button", { hasText: w.cancel }).click();
+      await leave.waitFor({ state: "detached" });
 
       // only where magpie is in the config
       await openMenu("claude");

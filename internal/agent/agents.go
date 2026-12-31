@@ -489,6 +489,7 @@ func onMachineAll(home, cfg string) []*Agent {
 		gemini(home),
 		agy(home),
 		dim(home),
+		ada(cfg),
 		antigravity(home),
 		opencode(home, cfg),
 		openChamber(home, cfg),

@@ -1279,7 +1279,7 @@ function explainDrift(a) {
   bar.append(el("span", "grow"));
   if (a.wired) {
     const off = el("button", "text drift-off", t("Disconnect from magpie"));
-    off.title = t(DISCONNECT_TIP, { agent: a.name });
+    off.title = disconnectTip(a);
     off.onclick = (e) => { e.stopPropagation(); closeConfirmAsk(); askDisconnect(a); };
     bar.append(off);
   }
@@ -1311,7 +1311,10 @@ const REAPPLY = "M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3.25h-3.25";
 
 // An unplugged plug: the agent taken off magpie.
 const UNPLUG = "M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3M2 2l12 12";
-const DISCONNECT_TIP = "Take magpie's endpoint, key and models out of {agent}'s config, restoring its own";
+const ADA_DEFAULT = "Clear the personal model setting and keep Ada signed in to magpie.";
+const disconnectTip = (a) => kindOf(a) === "ada"
+  ? t("Restore the previous model and keep Ada signed in to magpie.")
+  : t("Take magpie's endpoint, key and models out of {agent}'s config, restoring its own", { agent: a.name });
 
 // an agent is connected with a switch (agent.Connect), off takes out what magpie wrote
 // the field magpie is picked in: the first, or Gemini CLI's model, its
@@ -1338,7 +1341,7 @@ const reopenNote = (a) => STARTS_WITH.has(kindOf(a)) ? el("span", "ag-bar-note",
 const RUNS_ON_OWN = { paseo: ["codex"] };
 
 // PICKS_IN is where an agent picks a model itself, for the words under it.
-const PICKS_IN = { codex: "/model", claude: "/model", opencode: "/models", pi: "/model", droid: "/model", kimi: "/model", grok: "/model", "minimax-code": "/model", dsh: "/model", crush: "ctrl+p", omp: "/model", qwen: "/model", mimocode: "/model", deveco: "/models" };
+const PICKS_IN = { codex: "/model", claude: "/model", ada: "/model", opencode: "/models", pi: "/model", droid: "/model", kimi: "/model", grok: "/model", "minimax-code": "/model", dsh: "/model", crush: "ctrl+p", omp: "/model", qwen: "/model", mimocode: "/model", deveco: "/models" };
 
 const menuCount = (a) => Math.min(a.models.shown, a.models.menu || 1 / 0);
 
@@ -4022,7 +4025,7 @@ function openAgentMenu(anchor, a, inFold, at) {
         ...(reapply ? [{ name: "Apply again", icon: REAPPLY, sep: true, run: () => reapplyAgent(a) }] : []),
         ...(a.drift?.kind === "replaced" ? [{ name: "Keep current settings", icon: CHECK, run: () => keepAgent(a) }] : []),
         // everything magpie wrote comes out, what the user had goes back (Fate on Discord)
-        ...(a.wired ? [{ name: "Disconnect from magpie", icon: UNPLUG, sep: !reapply, tip: t(DISCONNECT_TIP, { agent: a.name }), run: () => askDisconnect(a) }] : []),
+        ...(a.wired ? [{ name: "Disconnect from magpie", icon: UNPLUG, sep: !reapply, tip: disconnectTip(a), run: () => askDisconnect(a) }] : []),
         { name: "Hide", icon: EYE_OFF, sep: true, run: () => setAgentHidden(a, true) },
         // its CLI, by the package manager that installed it (haha1897 on X)
         ...cliInfo[a.id]?.uninstall && mode != "panel" && !web ? [{ name: "Uninstall…", icon: "M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 9h6l.5-9", sep: true, run: () => askUninstall(a) }] : [],
@@ -5713,7 +5716,7 @@ function pathTag(o) {
     tag.title = t("straight to {vendor}, not through magpie", { vendor: o.direct });
   } else if (o.reset && o.value === "" && leavesMagpie(pick.agent, pick.field, "", o)) {
     tag = el("span", "badge path direct", t("off magpie"));
-    tag.title = t("{agent} as installed: magpie's endpoint and models come out", { agent: pick.agent.name });
+    tag.title = kindOf(pick.agent) === "ada" ? t(ADA_DEFAULT) : t("{agent} as installed: magpie's endpoint and models come out", { agent: pick.agent.name });
   }
   return tag;
 }
@@ -5844,7 +5847,7 @@ function renderList() {
     // a note cut off by its ellipsis reads whole on hover (#907)
     if (note) { const n = el("span", "n", note); n.title = note; words.append(n); }
     li.append(words);
-    if (o.value === "\0disconnect") li.title = t(DISCONNECT_TIP, { agent: pick.agent.name });
+    if (o.value === "\0disconnect") li.title = disconnectTip(pick.agent);
     if (pick.modelPicker && o.value && !o.custom && !o.run && !o.why) {
       const star = el("button", "favorite" + (isFavorite(o) ? " on" : ""));
       star.title = isFavorite(o) ? t("Remove from favorites") : t("Add to favorites");

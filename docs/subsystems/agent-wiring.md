@@ -100,6 +100,8 @@ fetch its native model list. The tests are `TestCodexOtherHomes*` and
 
 ## Constraints and failure behavior
 
+- [Ada](../../internal/agent/ada.go) has a [built-in magpie provider](https://github.com/miantiao-me/ada/blob/main/docs/providers.md#magpie). `ada login magpie` stores the gateway address and key in Ada's credential store. The picker sets only the personal `model` in `config.json`. `Spelled` requires `magpie/` so a direct model with the same provider and model IDs stays Ada's own. Ada reads `/v1/models` itself and sends `ada/<version>` as its User-Agent. A project or session can override the personal default.
+
 - Pi's `promptCache` tells Pi how long a model's prompt cache lasts, and Pi's `cacheWarming` (on while idle unless the user turns it off) sends the last request again, asked for one token, shortly before that runs out. `piPromptCache` in [`pi_cache.go`](../../internal/agent/pi_cache.go) declares it only where the vendor publishes a lifetime (the page is linked at `piLifeOf`), at its short end, and where the replay reaches the vendor as one token and reads the cache the request wrote. It goes by the provider that serves the model, never by the name of a model or group alone:
   - Claude asked on Anthropic's Messages API: 300 s, long 3600. Claude that Pi asks on Chat or Responses and the gateway asks on Messages: 300, as the gateway marks it.
   - GPT asked on Responses: 300.
@@ -423,6 +425,7 @@ and runtime transition with real Codex-format files and fake processes.
 ## Verification
 
 ```sh
+go test -tags nogui ./internal/agent ./internal/library -run '^TestAda'
 go test -tags nogui ./internal/agent -run 'TestVSCode|TestZooCode'
 go test -tags nogui ./internal/agent -run '^TestStepCode'
 go test -tags nogui ./internal/agent ./internal/update ./internal/cli -run 'TestAgy|TestShellFunction|TestWithFnBlock|TestShellProfiles'
